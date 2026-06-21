@@ -1,0 +1,334 @@
+AI-Augmented SOC Workflow (Splunk Enterprise Security Integration)
+1. Objective
+Build an AI-powered system to augment SOC analysts by automating repetitive investigation tasks and reducing alert triage time.
+
+Target: Reduce analysis time from 15–30 minutes per alert
+
+Goal: Assist, not replace, SOC analysts
+
+Integration: Directly within Splunk Enterprise Security (ES) interface
+
+2. Current SOC Workflow (Manual Process)
+2.1 Alert Source
+Alerts are generated in Splunk Enterprise Security
+
+Viewed in Mission Control
+
+2.2 Available Alert Data
+Each alert includes:
+
+Summary of the alert
+
+Logs and associated events
+
+Device information
+
+Behavior/activity details
+
+Triggering rule/reason
+
+2.3 Analyst Investigation Steps
+Step 1: Data Exploration
+Inspect logs related to the alert
+
+Identify:
+
+Timestamp
+
+IP address
+
+Machine/device
+
+User/account
+
+File paths
+
+Software/application involved
+
+Step 2: External Threat Intelligence
+If software/file is flagged:
+
+Search signature on VirusTotal
+
+Check:
+
+Detection by other vendors
+
+Latest entries
+
+Reasons for flagging
+
+If IP is present:
+
+Check reputation on AbuseIPDB
+
+Step 3: Internal Context Lookup
+Check:
+
+Device behavior patterns
+
+User/account details in Entra (Azure AD)
+
+Historical logs/events in Splunk
+
+Step 4: Rule Analysis
+Understand:
+
+Why the alert was triggered
+
+Detection rule logic
+
+Step 5: Decision Making
+Determine:
+
+False Positive vs True Positive
+
+Confidence level
+
+Step 6: Documentation
+Write investigation notes:
+
+Hypothesis
+
+Findings
+
+Conclusion
+
+Step 7: Response
+If False Positive:
+
+Close alert
+
+If True Positive:
+
+Search Confluence for playbook
+
+Follow remediation steps
+
+3. Problem Statement
+Investigation is manual and repetitive
+
+Requires querying multiple sources:
+
+Splunk logs
+
+Entra (Azure AD)
+
+VirusTotal
+
+AbuseIPDB
+
+Confluence playbooks
+
+High time consumption per alert
+
+Slower response time
+
+4. Proposed AI Solution
+4.1 Core Idea
+An AI system that:
+
+Automatically pulls alert data from Splunk ES
+
+Extracts and correlates relevant information
+
+Queries multiple sources
+
+Produces a summarized investigation
+
+Assists analysts in decision-making
+
+4.2 Data Sources & Integrations
+1. Splunk Enterprise Security
+Alert data (Mission Control)
+
+Logs and event details (if relevant)
+
+2. External Threat Intelligence
+VirusTotal API
+
+AbuseIPDB API
+
+3. Internal Systems
+Entra (Azure AD) via Microsoft Graph API
+
+Read-only
+
+Limited scope
+
+Sensitive data
+
+Confluence
+
+Playbooks
+
+Sensitive documentation
+
+Access via API or RAG-based vector database
+
+4.3 AI Processing Workflow
+Step 1: Alert Ingestion
+Pull alert + associated data from Splunk ES
+
+Step 2: Information Extraction
+Extract key indicators:
+
+Time
+
+IP
+
+Device
+
+User
+
+File path
+
+Software
+
+Step 3: Correlation & Enrichment
+Query:
+
+VirusTotal (file/software reputation)
+
+AbuseIPDB (IP reputation)
+
+Entra (user/account details)
+
+Confluence (relevant playbooks)
+
+Step 4: Analysis
+Correlate all gathered data
+
+Identify patterns
+
+Understand reason for alert trigger
+
+Step 5: Output Generation
+Generate:
+
+Summary of findings
+
+Suggested hypothesis
+
+Indicators of compromise (if any)
+
+Supporting evidence
+
+4.4 Memory & Learning Component
+Purpose
+Store past analyses for reuse
+
+Use Case Example
+Same alert triggered previously
+
+Example:
+
+Authorized user activity
+
+Temporary elevated access
+
+AI suggests:
+
+Similar past case
+
+Previous reasoning
+
+Verification hints
+
+Implementation
+Vector database for:
+
+Historical investigations
+
+Easy LLM querying
+
+4.5 Output Integration
+Add AI-generated analysis to:
+
+Splunk alert notes section
+
+No separate application
+
+Fully embedded into Splunk ES UI
+
+Similar to existing Splunk AI chatbot integration
+
+5. Security Considerations
+Confluence data is sensitive
+
+Entra (Azure AD) data is highly sensitive
+
+APIs must:
+
+Be read-only where applicable
+
+Use limited scopes
+
+Be securely managed
+
+6. Implementation Approaches
+Approach 1: Workflow-Based (n8n-like System)
+Internal workflow automation system
+
+Features:
+
+GUI-based DAG workflow builder
+
+Custom nodes
+
+Webhooks
+
+API integrations
+
+LLM nodes
+
+Capabilities
+Trigger on alert generation
+
+Use custom nodes for:
+
+Splunk
+
+VirusTotal
+
+AbuseIPDB
+
+Entra
+
+Confluence
+
+Execute full workflow visually
+
+Approach 2: Code-Based System
+Fully programmatic implementation
+
+Features
+MCP (Model Context Protocol) servers
+
+Tool/function calling
+
+Modular architecture
+
+Responsibilities
+Handle:
+
+Data fetching
+
+API integrations
+
+AI processing
+
+Memory storage
+
+7. Key Constraints & Assumptions
+Logs in alerts may already contain most relevant data
+(uncertainty about need for additional log fetching)
+
+System must:
+
+Assist analysts, not replace them
+
+Maintain security and data privacy
+
+Integration must remain within Splunk ES
+
